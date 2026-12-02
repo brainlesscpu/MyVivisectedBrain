@@ -19,10 +19,6 @@ public class ArchiveCatalogTests
 
         int catalogCt = testCatalog.GetAllEntries().Count;
 
-        _output.WriteLine($"Title: {testEntry.Title}");
-        _output.WriteLine($"Description: {testEntry.Description}");
-        _output.WriteLine($"Category: {testEntry.Category}");
-
         Assert.Equal(EntryCategory.Cryptid, testCatalog.GetAllEntries()[0].Category);
         Assert.Same(testEntry, testCatalog.GetAllEntries()[0]);
     }
@@ -76,6 +72,140 @@ public class ArchiveCatalogTests
         
         Assert.Empty(allEntries);
         Assert.Empty(cryptidEntries);
+    }
+
+    [Fact]
+    public void AddEntry_ShouldRejectExactDuplicates()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid); // Duplicate
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.False(secondAddResult); // Second add should fail (duplicate)
+        Assert.Single(allEntries); // Only one entry should be present
+    }
+
+    [Fact]
+    public void AddEntry_ShouldIgnoreTitleCapitalization()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("title", "Description", EntryCategory.Cryptid); // Same title with different capitalization
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.False(secondAddResult); // Second add should fail (duplicate with different capitalization)
+        Assert.Single(allEntries); // Only one entry should be present
+    }
+
+    [Fact]
+    public void AddEntry_ShouldIgnoreLeadingAndTrailingWhitespaceInTitle()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry(" Title ", "Description", EntryCategory.Cryptid); // Same title with whitespace
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.False(secondAddResult); // Second add should fail (duplicate with whitespace)
+        Assert.Single(allEntries); // Only one entry should be present
+    }
+
+    [Fact]
+    public void AddEntry_ShouldIgnoreInternalWhitespaceInTitle()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title Name", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title   Name", "Description", EntryCategory.Cryptid); // Same title with internal whitespace
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.False(secondAddResult); // Second add should fail (duplicate with internal whitespace)
+        Assert.Single(allEntries); // Only one entry should be present
+    }    
+
+    [Fact]
+    public void AddEntry_ShouldRejectNullEntry()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        Assert.Throws<ArgumentNullException>(() => testCatalog.AddEntry(null));
+    }
+
+    [Fact]
+    public void AddEntry_ShouldAllowDifferentCategory()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description", EntryCategory.VideoGame); // Same title and description but different category
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.True(secondAddResult); // Second add should succeed (different category)
+        Assert.Equal(2, allEntries.Count); // Two entries should be present
+    }
+
+    [Fact]
+    public void AddEntry_ShouldRejectDifferentDescriptionWithSameTitleAndCategory()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description1", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description2", EntryCategory.Cryptid); // Same title and category but different description
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.False(secondAddResult); // Second add should fail (duplicate with different description)
+        Assert.Single(allEntries); // Only one entry should be present
+    }
+
+    [Fact]
+    public void AddEntry_ShouldAllowSameTitleWithDifferentDescriptionAndCategory()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description1", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description2", EntryCategory.VideoGame); // Same title but different description and category
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult); // First add should succeed
+        Assert.True(secondAddResult); // Second add should succeed (different description and category)
+        Assert.Equal(2, allEntries.Count); // Two entries should be present
     }
 
     private readonly ITestOutputHelper _output;
