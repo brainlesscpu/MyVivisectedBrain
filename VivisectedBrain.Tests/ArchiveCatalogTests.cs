@@ -1,5 +1,4 @@
 using Xunit;
-using Xunit.Abstractions;
 using VivisectedBrain.Models;
 using VivisectedBrain.Services;
 
@@ -16,8 +15,6 @@ public class ArchiveCatalogTests
         ArchiveEntry testEntry = new ArchiveEntry("Title", "Description",   EntryCategory.Cryptid);
 
         testCatalog.AddEntry(testEntry);
-
-        int catalogCt = testCatalog.GetAllEntries().Count;
 
         Assert.Equal(EntryCategory.Cryptid, testCatalog.GetAllEntries()[0].Category);
         Assert.Same(testEntry, testCatalog.GetAllEntries()[0]);
@@ -87,9 +84,9 @@ public class ArchiveCatalogTests
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.False(secondAddResult); // Second add should fail (duplicate)
-        Assert.Single(allEntries); // Only one entry should be present
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
     }
 
     [Fact]
@@ -105,9 +102,9 @@ public class ArchiveCatalogTests
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.False(secondAddResult); // Second add should fail (duplicate with different capitalization)
-        Assert.Single(allEntries); // Only one entry should be present
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
     }
 
     [Fact]
@@ -123,9 +120,9 @@ public class ArchiveCatalogTests
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.False(secondAddResult); // Second add should fail (duplicate with whitespace)
-        Assert.Single(allEntries); // Only one entry should be present
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
     }
 
     [Fact]
@@ -141,9 +138,9 @@ public class ArchiveCatalogTests
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.False(secondAddResult); // Second add should fail (duplicate with internal whitespace)
-        Assert.Single(allEntries); // Only one entry should be present
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
     }    
 
     [Fact]
@@ -151,29 +148,11 @@ public class ArchiveCatalogTests
     {
         ArchiveCatalog testCatalog = new ArchiveCatalog();
 
-        Assert.Throws<ArgumentNullException>(() => testCatalog.AddEntry(null));
+        Assert.Throws<ArgumentNullException>(() => testCatalog.AddEntry(null!));
     }
 
     [Fact]
-    public void AddEntry_ShouldAllowDifferentCategory()
-    {
-        ArchiveCatalog testCatalog = new ArchiveCatalog();
-
-        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
-        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description", EntryCategory.VideoGame); // Same title and description but different category
-
-        bool firstAddResult = testCatalog.AddEntry(testEntry1);
-        bool secondAddResult = testCatalog.AddEntry(testEntry2);
-
-        var allEntries = testCatalog.GetAllEntries();
-
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.True(secondAddResult); // Second add should succeed (different category)
-        Assert.Equal(2, allEntries.Count); // Two entries should be present
-    }
-
-    [Fact]
-    public void AddEntry_ShouldRejectDifferentDescriptionWithSameTitleAndCategory()
+    public void AddEntry_ShouldRejectDuplicateTitleWithinSameCategory()
     {
         ArchiveCatalog testCatalog = new ArchiveCatalog();
 
@@ -185,32 +164,96 @@ public class ArchiveCatalogTests
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.False(secondAddResult); // Second add should fail (duplicate with different description)
-        Assert.Single(allEntries); // Only one entry should be present
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
     }
 
     [Fact]
-    public void AddEntry_ShouldAllowSameTitleWithDifferentDescriptionAndCategory()
+    public void AddEntry_ShouldAllowSameTitleWithDifferentCategory()
     {
         ArchiveCatalog testCatalog = new ArchiveCatalog();
 
-        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description1", EntryCategory.Cryptid);
-        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description2", EntryCategory.VideoGame); // Same title but different description and category
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title", "Description", EntryCategory.VideoGame); // Same title but different category
 
         bool firstAddResult = testCatalog.AddEntry(testEntry1);
         bool secondAddResult = testCatalog.AddEntry(testEntry2);
 
         var allEntries = testCatalog.GetAllEntries();
 
-        Assert.True(firstAddResult); // First add should succeed
-        Assert.True(secondAddResult); // Second add should succeed (different description and category)
-        Assert.Equal(2, allEntries.Count); // Two entries should be present
+        Assert.True(firstAddResult);
+        Assert.True(secondAddResult);
+        Assert.Equal(2, allEntries.Count);
     }
 
-    private readonly ITestOutputHelper _output;
+    [Fact]
+    public void AddEntry_ShouldAllowSameCategoryWithDifferentTitle()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
 
-    public ArchiveCatalogTests(ITestOutputHelper output){
-        _output = output;
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title1", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry("Title2", "Description", EntryCategory.Cryptid); // Different title but same category
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult);
+        Assert.True(secondAddResult);
+        Assert.Equal(2, allEntries.Count);
+    }
+
+    [Fact]
+    public void AddEntry_ShouldRejectEmptyTitle()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry = new ArchiveEntry("", "Description", EntryCategory.Cryptid); // Empty title
+
+        Assert.Throws<ArgumentException>(() => testCatalog.AddEntry(testEntry));
+    }
+
+    [Fact]
+    public void AddEntry_ShouldRejectWhitespaceOnlyTitle()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry = new ArchiveEntry("   ", "Description", EntryCategory.Cryptid); // Whitespace-only title
+
+        Assert.Throws<ArgumentException>(() => testCatalog.AddEntry(testEntry));
+    }
+
+    [Fact]
+    public void AddEntry_ShouldIgnoreWhitespaceAndCapitalizationTogether()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry1 = new ArchiveEntry("Title Name", "Description", EntryCategory.Cryptid);
+        ArchiveEntry testEntry2 = new ArchiveEntry(" title   name ", "Description", EntryCategory.Cryptid); // Same title with whitespace and different capitalization
+
+        bool firstAddResult = testCatalog.AddEntry(testEntry1);
+        bool secondAddResult = testCatalog.AddEntry(testEntry2);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        Assert.True(firstAddResult);
+        Assert.False(secondAddResult);
+        Assert.Single(allEntries);
+    }
+
+    [Fact]
+    public void GetAllEntries_ShouldNotAllowCollectionModification()
+    {
+        ArchiveCatalog testCatalog = new ArchiveCatalog();
+
+        ArchiveEntry testEntry = new ArchiveEntry("Title", "Description", EntryCategory.Cryptid);
+        testCatalog.AddEntry(testEntry);
+
+        var allEntries = testCatalog.GetAllEntries();
+
+        var collection = Assert.IsAssignableFrom<IList<ArchiveEntry>>(allEntries);
+        Assert.True(collection.IsReadOnly);
     }
 }

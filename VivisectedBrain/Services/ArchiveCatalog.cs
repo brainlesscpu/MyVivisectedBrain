@@ -2,61 +2,60 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using VivisectedBrain.Models;
+using System.Text.RegularExpressions;
 
 namespace VivisectedBrain.Services;
 
-public class ArchiveCatalog{
-
-    private readonly List<ArchiveEntry> _entries = new ();
+public class ArchiveCatalog
+{
+    private readonly List<ArchiveEntry> _entries = new();
 
     public bool AddEntry(ArchiveEntry entry)
     {
-        if (entry == null)
+        ArgumentNullException.ThrowIfNull(entry);
+
+        // Reject titles that are null, empty, or whitespace-only.
+        if (string.IsNullOrWhiteSpace(entry.Title))
         {
-            throw new ArgumentNullException(nameof(entry), "Entry cannot be null.");
+            throw new ArgumentException("Entry title cannot be empty or whitespace.", nameof(entry.Title));
         }
 
-        var normalizedNewTitle = NormalizeText(entry.Title);
-        var normalizedNewDescription = NormalizeText(entry.Description);
+        string normalizedTitle = NormalizeText(entry.Title);
 
-        foreach (var existingEntry in _entries)
+        // Check whether an entry with the same title and category exists.
+        bool alreadyExists = _entries.Any(existingEntry => 
+            NormalizeText(existingEntry.Title).Equals(
+                normalizedTitle,
+                StringComparison.OrdinalIgnoreCase)
+                && existingEntry.Category == entry.Category);
+
+        if (alreadyExists)
         {
-            if(NormalizeText(existingEntry.Title).Equals(normalizedNewTitle, StringComparison.OrdinalIgnoreCase) && 
-                existingEntry.Category == entry.Category)
-            {
-                return false; // Entry already exists, do not add it again
-            }
+            return false; // Entry with the same title and category already exists, do not add.
         }
+
         _entries.Add(entry);
         return true; // Entry added successfully
-    }
-
-    private static string NormalizeText(string text)
-    {
-        if (text == null)
-        {
-            return null;
-        }
-
-        // Remove leading and trailing whitespace
-        string normalized = text.Trim();
-
-        // Replace multiple internal whitespace characters with a single space
-        normalized = System.Text.RegularExpressions.Regex.Replace(normalized, @"\s+", " ");
-
-        return normalized;
-    }
-
-    public List<ArchiveEntry> GetAllEntries()
-    {
-        return _entries;
     }
 
     public IReadOnlyList<ArchiveEntry> GetEntriesByCategory(EntryCategory category)
     {
         return _entries
             .Where(entry => entry.Category == category)
-            .ToList();
+            .ToList().AsReadOnly();
+    }
+
+    public IReadOnlyList<ArchiveEntry> GetAllEntries()
+    {
+        return _entries.AsReadOnly();
+    }
+
+
+    // Standardizes text before comparison by trimming surrounding 
+    // whitespace and collapsing repeated spaces.
+    private static string NormalizeText(string text)
+    {
+        return Regex.Replace(text.Trim(), @"\s+", " ");
     }
 
 }
