@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\VivisectedBrain\VivisectedBrain.csproj" />
+    <ProjectReference Include="..\MyVivisectedBrain\MyVivisectedBrain.csproj" />
   </ItemGroup>
 
 </Project>

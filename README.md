@@ -1,4 +1,4 @@
-# VIVISECTED BRAIN!
+# MY VIVISECTED BRAIN!
 
 This is a personal knowledge archive and desktop application designed to document the interests, experiences, discoveries, and curiosities that shape an individual.
 
@@ -67,13 +67,13 @@ The intended architecture will separate the user interface, application logic, a
 Clone the repository:
 
 ```bash
-git clone https://github.com/brainlesscpu/VivisectedBrain.git
+git clone https://github.com/brainlesscpu/MysectedBrain.git
 ```
 
 Navigate into the project directory:
 
 ```bash
-cd VivisectedBrain
+cd MyVivisectedBrain
 ```
 
 Run the current C# project:

@@ -1,14 +1,14 @@
-VIVISECTED BRAIN - APPLICATION ARCHITECTURE
+MY VIVISECTED BRAIN - APPLICATION ARCHITECTURE
 
 # 1. Overview
 This project is a personal digital archive application designed to catalog and organize the user's interests, discoveries, and experiences.
 
-The application uses a desktop interface with a structured data model and a service layer responsible for managing archive entires.
+The application uses a desktop interface with a structured data model and a service layer responsible for managing archive entries.
 
 # 2. Technology Stack
 C# - Primary programming language
 .NET 10 - Application framework
-Avalonioa UI - Cross-platform desktop interface
+Avalonia UI - Cross-platform desktop interface
 MVVM - Application architectural pattern
 xUnit - Unit testing
 Git - Version Control
@@ -36,10 +36,11 @@ Contains automated tests that verify application behavior.
 * Centralize archive management within the service layer.
 * Use automated tests to verify important application behavior.
 * Keep the application modular to support future expansion.
+* Expose catalog data through read-only interfaces to protect internal collection state.
 
 # 5. Future Considerations
 * Persistent database storage
-* Relationships between archive entires
+* Relationships between archive entries
 * Advanced filtering and search.
 * Recommendation functionality.
 * Media Attachments and references.
